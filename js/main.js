@@ -234,8 +234,13 @@
   });
 
   if (enquiryForm && formStatus) {
-    enquiryForm.addEventListener('submit', (event) => {
+    const submitButton = enquiryForm.querySelector('button[type="submit"]');
+    let isSubmitting = false;
+
+    enquiryForm.addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (isSubmitting) return;
+
       const name = enquiryForm.elements.name.value.trim();
       const phone = enquiryForm.elements.phone.value.trim();
       const service = enquiryForm.elements.service.value;
@@ -248,9 +253,43 @@
         return;
       }
 
-      formStatus.classList.add('form-status--success');
-      formStatus.textContent = `Thank you, ${name}. Your ${service} enquiry is ready (static preview). Please connect a form backend or call TEL: 33138490 directly.`;
-      enquiryForm.reset();
+      const formData = new FormData(enquiryForm);
+      formData.set('name', name);
+      formData.set('phone', phone);
+
+      isSubmitting = true;
+      submitButton.disabled = true;
+      submitButton.setAttribute('aria-busy', 'true');
+      enquiryForm.setAttribute('aria-busy', 'true');
+      formStatus.textContent = 'Sending your enquiry...';
+
+      try {
+        const response = await fetch(enquiryForm.action, {
+          method: 'POST',
+          body: formData,
+          headers: {
+            Accept: 'application/json'
+          }
+        });
+        const result = await response.json();
+
+        if (!response.ok || result.success !== true) {
+          throw new Error(result.message || 'The form service could not accept your enquiry.');
+        }
+
+        formStatus.classList.add('form-status--success');
+        formStatus.textContent = `Thank you, ${name}. Your ${service} enquiry was sent successfully.`;
+        enquiryForm.reset();
+      } catch (error) {
+        console.error('Contact form submission failed:', error);
+        formStatus.classList.add('form-status--error');
+        formStatus.textContent = 'We could not send your enquiry. Please try again or call 33138490.';
+      } finally {
+        isSubmitting = false;
+        submitButton.disabled = false;
+        submitButton.removeAttribute('aria-busy');
+        enquiryForm.removeAttribute('aria-busy');
+      }
     });
   }
 })();

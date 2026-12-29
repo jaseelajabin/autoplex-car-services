@@ -173,11 +173,12 @@
             </div>
           </div>
 
-          <!-- Static Enquiry Form -->
-          <form class="booking-form" id="enquiry-form" novalidate>
+          <!-- Service Enquiry Form -->
+          <form class="booking-form" id="enquiry-form" action="https://api.web3forms.com/submit" method="POST">
+            <input type="hidden" name="access_key" value="d5afdcca-c725-4923-8a18-bb54f595b8e0">
             <h2 class="booking-form__title">Service Enquiry Form</h2>
             <p class="booking-form__note">
-              Static hosting form preview — connect a static form endpoint (such as Formspree or Web3Forms) when ready to receive submissions online.
+              Send your service enquiry directly to Autoplex Car Services.
             </p>
 
             <div class="form-row">
@@ -205,6 +206,7 @@
                   <option value="Steering and Suspension Repair">Steering and Suspension Repair</option>
                   <option value="Transmission">Transmission</option>
                   <option value="Vehicle Engine Diagnostics">Vehicle Engine Diagnostics</option>
+                  <option value="Tyre Services">Tyre Services</option>
                 </select>
               </div>
               <div class="form-group">
